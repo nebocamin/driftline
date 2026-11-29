@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as Clipboard from "expo-clipboard";
 import { FlatList, KeyboardAvoidingView, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import { InfoSheet } from "../components/InfoSheet.tsx";
 import { ScreenHeader } from "../components/ScreenHeader.tsx";
@@ -18,12 +19,19 @@ interface Props {
 export function ChatScreen({ summary, messages, onBack, onSend, onRetry }: Props) {
   const [draft, setDraft] = useState("");
   const [infoOpen, setInfoOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const submit = () => {
     const body = draft.trim();
     if (!body) return;
     onSend(body);
     setDraft("");
+  };
+
+  const copyMessage = async (message: Message) => {
+    await Clipboard.setStringAsync(message.body);
+    setCopiedId(message.id);
+    setTimeout(() => setCopiedId((current) => (current === message.id ? null : current)), 2000);
   };
 
   return (
@@ -47,14 +55,17 @@ export function ChatScreen({ summary, messages, onBack, onSend, onRetry }: Props
           const outgoing = item.direction === "out";
           return (
             <Pressable
+              accessibilityHint="Long press to copy"
               accessibilityRole={item.status === "failed" ? "button" : undefined}
               onPress={outgoing && item.status === "failed" ? () => onRetry(item) : undefined}
+              onLongPress={() => void copyMessage(item)}
               style={[styles.bubble, outgoing ? styles.outgoing : styles.incoming, item.status === "failed" && styles.failed]}
             >
               <Text style={styles.body}>{item.body}</Text>
               <Text style={styles.meta}>
                 {formatClock(item.createdAt)}
                 {outgoing ? ` · ${statusLabel(item.status)}` : ""}
+                {copiedId === item.id ? " · Copied" : ""}
               </Text>
             </Pressable>
           );
