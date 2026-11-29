@@ -2,6 +2,8 @@
 
 Account-free messaging over Reticulum and LXMF. Driftline runs on Android, finds nearby contacts over Wi-Fi, and shows clear delivery states without network jargon. An optional TCP hub and LXMF propagation node extend the route beyond the local network.
 
+> vibe-coded entirely with big pickle llm
+
 ## Features
 
 - Local-first identity, contacts, and message history stored in SQLite
