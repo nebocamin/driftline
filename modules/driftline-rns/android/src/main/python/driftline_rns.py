@@ -94,6 +94,30 @@ def _emit(kind, **fields):
         _events.put(json.dumps(payload))
 
 
+def _safe_synthesize_interface(original):
+    def synthesize(instance, config, name, *args, **kwargs):
+        try:
+            return original(instance, config, name, *args, **kwargs)
+        except Exception as exc:
+            message = "Interface " + str(name) + " could not start: " + str(exc)
+            _emit("network", state="error", message=message)
+            return None
+    return synthesize
+
+
+if not getattr(RNS.panic, "_driftline_safe", False):
+    def _driftline_panic():
+        raise RuntimeError("Reticulum requested an immediate exit")
+    _driftline_panic._driftline_safe = True
+    RNS.panic = _driftline_panic
+
+
+if not getattr(RNS.Reticulum._synthesize_interface, "_driftline_safe", False):
+    _patched_synthesize_interface = _safe_synthesize_interface(RNS.Reticulum._synthesize_interface)
+    _patched_synthesize_interface._driftline_safe = True
+    RNS.Reticulum._synthesize_interface = _patched_synthesize_interface
+
+
 def drain_events():
     items = []
     while True:
