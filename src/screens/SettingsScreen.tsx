@@ -195,7 +195,7 @@ export function SettingsScreen({ identity, networkSettings, networkStatus, onSav
             <AppButton label="Erase all local data" onPress={confirmErase} variant="danger" />
           </View>
         </View>
-        <Text style={styles.version}>Driftline 1.0 · Off-grid by design</Text>
+        <Text style={styles.version}>Driftline 1.1 · Off-grid by design</Text>
       </ScrollView>
       <InfoSheet visible={infoOpen} title="Plain-language explanation" onClose={() => setInfoOpen(false)}>
         <Text style={styles.infoText}>

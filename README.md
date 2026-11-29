@@ -6,7 +6,7 @@ Account-free messaging over Reticulum and LXMF. Driftline runs on Android, finds
 
 ## Download
 
-Install the latest Android build: [driftline-v1.0.0.apk](https://github.com/nebocamin/driftline/releases/download/v1.0.0/driftline-v1.0.0.apk). Android may ask you to allow installation from unknown sources.
+Install the latest Android build: [driftline-v1.1.0.apk](https://github.com/nebocamin/driftline/releases/download/v1.1.0/driftline-v1.1.0.apk). Android may ask you to allow installation from unknown sources.
 
 ## Features
 

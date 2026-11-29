@@ -14,10 +14,10 @@ interface Props {
   onNewContact: () => void;
   onSettings: () => void;
   onInfo: () => void;
-  onDelete: (conversationId: string) => void;
+  onLongPress: (conversationId: string) => void;
 }
 
-export function ConversationsScreen({ summaries, onOpen, onNewContact, onSettings, onInfo, onDelete }: Props) {
+export function ConversationsScreen({ summaries, onOpen, onNewContact, onSettings, onInfo, onLongPress }: Props) {
   const [query, setQuery] = useState("");
   const visible = filterConversations(summaries, query);
 
@@ -59,9 +59,9 @@ export function ConversationsScreen({ summaries, onOpen, onNewContact, onSetting
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Open chat with ${item.contact.name}`}
-                accessibilityHint="Long press to delete this chat"
+                accessibilityHint="Long press for contact options"
                 onPress={() => onOpen(item.conversation.id)}
-                onLongPress={() => onDelete(item.conversation.id)}
+                onLongPress={() => onLongPress(item.conversation.id)}
                 style={styles.row}
               >
                 <Avatar name={item.contact.name} />

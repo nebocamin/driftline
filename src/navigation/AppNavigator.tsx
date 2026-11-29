@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, BackHandler, StyleSheet, Text, View } from "react-native";
+import QRCode from "react-native-qrcode-svg";
 import { InfoSheet } from "../components/InfoSheet.tsx";
 import { loadNetworkSettings } from "../data/networkSettings.ts";
 import { appendMessage, deleteConversation, eraseAllData, findContactByAddress, getMessage, getSetting, listConversationInputs, listMessages, markConversationRead, openContact, saveIdentity, setMessageStatus, updateIdentityAddress } from "../data/repository.ts";
@@ -7,7 +8,8 @@ import { createContact, normalizeAddress } from "../domain/contacts.ts";
 import { createIdentity } from "../domain/identity.ts";
 import { DEFAULT_NETWORK_SETTINGS, type NetworkSettings, type NetworkStatus } from "../domain/network.ts";
 import { createMessage, nextStatus, summarizeConversations } from "../domain/messages.ts";
-import type { ConversationSummary, Identity, Message } from "../domain/types.ts";
+import { encodeContactQr } from "../domain/qr.ts";
+import type { Contact, ConversationSummary, Identity, Message } from "../domain/types.ts";
 import { hasNotificationPermission, showMessageNotification } from "../notifications.ts";
 import { ChatScreen } from "../screens/ChatScreen.tsx";
 import { ConversationsScreen } from "../screens/ConversationsScreen.tsx";
@@ -17,7 +19,7 @@ import { SettingsScreen } from "../screens/SettingsScreen.tsx";
 import { WelcomeScreen } from "../screens/WelcomeScreen.tsx";
 import { createTransport } from "../transport/index.ts";
 import type { TransportEvent, TransportTarget } from "../transport/types.ts";
-import { colors } from "../theme.ts";
+import { colors, space } from "../theme.ts";
 
 type Route =
   | { name: "welcome" }
@@ -38,6 +40,7 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [version, setVersion] = useState(0);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [qrContact, setQrContact] = useState<Contact | null>(null);
   const [networkSettings, setNetworkSettings] = useState<NetworkSettings>(DEFAULT_NETWORK_SETTINGS);
   const [networkStatus, setNetworkStatus] = useState<NetworkStatus>({ state: "off", message: "" });
   const activeConversation = useRef<string | null>(null);
@@ -176,15 +179,16 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
     await transport.configureNetwork?.(settings);
   };
 
-  const confirmDelete = (conversationId: string) => {
-    const summary = summaries.find((item) => item.conversation.id === conversationId);
+  const showContactActions = (conversationId: string) => {
+    const contact = summaries.find((item) => item.conversation.id === conversationId)?.contact;
+    if (!contact) return;
     Alert.alert(
-      "Delete chat?",
-      `This removes the chat with ${summary?.contact.name ?? "this contact"} and the contact itself. The messages cannot be recovered.`,
+      contact.name,
+      "Show this contact's QR code for someone nearby, or delete the chat and contact. Deleted messages cannot be recovered.",
       [
-        { text: "Keep chat", style: "cancel" },
+        { text: "Show QR code", onPress: () => setQrContact(contact) },
         {
-          text: "Delete",
+          text: "Delete chat",
           style: "destructive",
           onPress: () => {
             void deleteConversation(conversationId).then(() => {
@@ -193,6 +197,7 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
             });
           },
         },
+        { text: "Cancel", style: "cancel" },
       ],
     );
   };
@@ -219,7 +224,7 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
           onNewContact={() => push({ name: "newContact" })}
           onSettings={() => push({ name: "settings" })}
           onInfo={() => setInfoOpen(true)}
-          onDelete={confirmDelete}
+          onLongPress={showContactActions}
         />
       ) : null}
       {route.name === "newContact" ? (
@@ -255,6 +260,17 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
           Driftline uses Reticulum over Wi-Fi. You can also connect to a TCP hub and a propagation node. When no direct path is available, the node can hold a message until the other person collects it.
         </Text>
       </InfoSheet>
+      <InfoSheet visible={qrContact !== null} title="Contact QR code" onClose={() => setQrContact(null)}>
+        {qrContact ? (
+          <>
+            <Text style={styles.hint}>Let someone scan this code to add {qrContact.name}.</Text>
+            <View style={styles.qrWrap}>
+              <QRCode value={encodeContactQr(qrContact.address)} size={220} color={colors.ink} backgroundColor={colors.surface} ecl="M" />
+            </View>
+            <Text style={styles.qrAddress}>{qrContact.address}</Text>
+          </>
+        ) : null}
+      </InfoSheet>
     </View>
   );
 }
@@ -262,4 +278,7 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   infoText: { color: colors.ink, fontSize: 15, lineHeight: 22 },
+  hint: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  qrWrap: { alignItems: "center", marginVertical: space.lg },
+  qrAddress: { color: colors.muted, fontSize: 13, lineHeight: 19, textAlign: "center" },
 });
