@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Driftline",
+    "slug": "driftline",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "driftline",
+    "android": {
+      "package": "com.driftline.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#102A38",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-notifications",
+      "expo-camera",
+      "./plugins/withChaquopy.js"
+    ]
+  }
+}
