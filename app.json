@@ -5,6 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0E2735"
+    },
     "userInterfaceStyle": "light",
     "scheme": "driftline",
     "android": {
@@ -15,7 +20,13 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "splash": {
+        "image": "./assets/android-icon-foreground.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#0E2735",
+        "imageWidth": 190
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -24,7 +35,21 @@
       "expo-sqlite",
       "expo-notifications",
       "expo-camera",
-      "./plugins/withChaquopy.js"
+      "./plugins/withChaquopy.js",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0E2735",
+          "android": {
+            "image": "./assets/android-icon-foreground.png",
+            "resizeMode": "contain",
+            "backgroundColor": "#0E2735",
+            "imageWidth": 190
+          }
+        }
+      ]
     ]
   }
 }

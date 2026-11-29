@@ -4,6 +4,10 @@ Account-free messaging over Reticulum and LXMF. Driftline runs on Android, finds
 
 > vibe-coded entirely with big pickle llm
 
+## Download
+
+Install the latest Android build: [driftline-v1.0.0.apk](https://github.com/nebocamin/driftline/releases/download/v1.0.0/driftline-v1.0.0.apk). Android may ask you to allow installation from unknown sources.
+
 ## Features
 
 - Local-first identity, contacts, and message history stored in SQLite
@@ -25,6 +29,10 @@ Screenshots use fictional demo data.
 | Network route | Welcome |
 | --- | --- |
 | ![Network settings](store/screenshots/3-settings.png) | ![Welcome](store/screenshots/4-welcome.png) |
+
+| Splash |
+| --- |
+| ![Splash](store/screenshots/5-splash.png) |
 
 ## How it works
 

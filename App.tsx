@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import * as SplashScreen from "expo-splash-screen";
 import { AppNavigator } from "./src/navigation/AppNavigator.tsx";
 import { getIdentity } from "./src/data/repository.ts";
 import type { Identity } from "./src/domain/types.ts";
 import { colors } from "./src/theme.ts";
+
+void SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [identity, setIdentity] = useState<Identity | null>(null);
@@ -12,7 +15,10 @@ export default function App() {
   useEffect(() => {
     getIdentity()
       .then(setIdentity)
-      .finally(() => setLoaded(true));
+      .finally(() => {
+        setLoaded(true);
+        void SplashScreen.hideAsync();
+      });
   }, []);
 
   if (!loaded) {
@@ -27,5 +33,5 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.navy },
 });
