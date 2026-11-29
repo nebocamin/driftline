@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, BackHandler, StyleSheet, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { InfoSheet } from "../components/InfoSheet.tsx";
+import { RenameContactSheet } from "../components/RenameContactSheet.tsx";
 import { loadNetworkSettings } from "../data/networkSettings.ts";
-import { appendMessage, deleteConversation, eraseAllData, findContactByAddress, getMessage, getSetting, listConversationInputs, listMessages, markConversationRead, openContact, saveIdentity, setMessageStatus, updateIdentityAddress } from "../data/repository.ts";
+import { appendMessage, deleteConversation, eraseAllData, findContactByAddress, getMessage, getSetting, listConversationInputs, listMessages, markConversationRead, openContact, saveIdentity, setMessageStatus, updateContactName, updateIdentityAddress } from "../data/repository.ts";
 import { createContact, normalizeAddress } from "../domain/contacts.ts";
 import { createIdentity } from "../domain/identity.ts";
 import { DEFAULT_NETWORK_SETTINGS, type NetworkSettings, type NetworkStatus } from "../domain/network.ts";
@@ -34,6 +35,11 @@ interface Props {
   onIdentityChange: (identity: Identity | null) => void;
 }
 
+interface RenameTarget {
+  contact: Contact;
+  conversationId: string;
+}
+
 export function AppNavigator({ identity, onIdentityChange }: Props) {
   const [stack, setStack] = useState<Route[]>([{ name: identity ? "conversations" : "welcome" }]);
   const [summaries, setSummaries] = useState<ConversationSummary[]>([]);
@@ -41,6 +47,7 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
   const [version, setVersion] = useState(0);
   const [infoOpen, setInfoOpen] = useState(false);
   const [qrContact, setQrContact] = useState<Contact | null>(null);
+  const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
   const [networkSettings, setNetworkSettings] = useState<NetworkSettings>(DEFAULT_NETWORK_SETTINGS);
   const [networkStatus, setNetworkStatus] = useState<NetworkStatus>({ state: "off", message: "" });
   const activeConversation = useRef<string | null>(null);
@@ -179,13 +186,21 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
     await transport.configureNetwork?.(settings);
   };
 
+  const saveContactName = async (name: string) => {
+    if (!renameTarget) return;
+    await updateContactName(renameTarget.contact.id, name);
+    setRenameTarget(null);
+    refresh();
+  };
+
   const showContactActions = (conversationId: string) => {
     const contact = summaries.find((item) => item.conversation.id === conversationId)?.contact;
     if (!contact) return;
     Alert.alert(
       contact.name,
-      "Show this contact's QR code for someone nearby, or delete the chat and contact. Deleted messages cannot be recovered.",
+      "Rename this contact, share their QR code, or delete the chat and contact. Deleted messages cannot be recovered.",
       [
+        { text: "Rename contact", onPress: () => setRenameTarget({ contact, conversationId }) },
         { text: "Show QR code", onPress: () => setQrContact(contact) },
         {
           text: "Delete chat",
@@ -271,6 +286,12 @@ export function AppNavigator({ identity, onIdentityChange }: Props) {
           </>
         ) : null}
       </InfoSheet>
+      <RenameContactSheet
+        visible={renameTarget !== null}
+        contact={renameTarget?.contact ?? null}
+        onClose={() => setRenameTarget(null)}
+        onSave={saveContactName}
+      />
     </View>
   );
 }

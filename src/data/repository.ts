@@ -67,6 +67,11 @@ export async function updateIdentityAddress(address: string): Promise<void> {
   await getDatabase().runAsync("UPDATE identity SET network_address = ? WHERE slot = 1", address);
 }
 
+export async function updateContactName(id: string, name: string): Promise<void> {
+  await initDatabase();
+  await getDatabase().runAsync("UPDATE contacts SET name = ? WHERE id = ?", name, id);
+}
+
 export async function findContactByAddress(address: string): Promise<Contact | null> {
   await initDatabase();
   const row = await getDatabase().getFirstAsync<ContactRow>("SELECT * FROM contacts WHERE address = ?", address);

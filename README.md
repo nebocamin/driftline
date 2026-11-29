@@ -6,14 +6,14 @@ Account-free messaging over Reticulum and LXMF. Driftline runs on Android, finds
 
 ## Download
 
-Install the latest Android build: [driftline-v1.1.0.apk](https://github.com/nebocamin/driftline/releases/download/v1.1.0/driftline-v1.1.0.apk). Android may ask you to allow installation from unknown sources.
+Install the latest Android build: [driftline-v1.2.0.apk](https://github.com/nebocamin/driftline/releases/download/v1.2.0/driftline-v1.2.0.apk). Android may ask you to allow installation from unknown sources.
 
 ## Features
 
 - Local-first identity, contacts, and message history stored in SQLite
 - Direct Reticulum/LXMF messaging over Wi-Fi, with optional hub and propagation routing
 - Clear states: `Sent`, `Delivered`, and `Not sent — tap to retry`
-- QR and address-based contact sharing
+- QR and address-based contact sharing, plus long-press actions to rename, share, or delete contacts
 - New-message notifications
 - Erase-all-local-data control
 - No account, no phone number, no analytics, no required central service
