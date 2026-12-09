@@ -72,7 +72,7 @@ function withChaquopyAppGradle(config) {
       );
     }
     if (!contents.includes("chaquopy {")) {
-      contents += `\nchaquopy {\n  defaultConfig {\n    version = "${PYTHON_VERSION}"\n    buildPython("python${PYTHON_VERSION}")\n    pip {\n      install("cryptography==42.0.8")\n      install("cffi==1.17.1")\n      install("rns==1.6.1")\n      install("lxmf==1.3.1")\n    }\n  }\n  sourceSets {\n    getByName("main") {\n      srcDir("../../modules/driftline-rns/android/src/main/python")\n    }\n  }\n}\n`;
+      contents += `\nchaquopy {\n  defaultConfig {\n    version = "${PYTHON_VERSION}"\n    buildPython("python${PYTHON_VERSION}")\n    pip {\n      install("cryptography==42.0.8")\n      install("cffi==1.17.1")\n      install("rns==1.6.2")\n      install("lxmf==1.3.2")\n    }\n  }\n  sourceSets {\n    getByName("main") {\n      srcDir("../../modules/driftline-rns/android/src/main/python")\n    }\n  }\n}\n`;
     }
     config.modResults.contents = contents;
     return config;

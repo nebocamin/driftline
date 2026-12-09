@@ -2,7 +2,7 @@
   "expo": {
     "name": "Driftline",
     "slug": "driftline",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
@@ -14,7 +14,7 @@
     "scheme": "driftline",
     "android": {
       "package": "com.driftline.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#102A38",
         "foregroundImage": "./assets/android-icon-foreground.png",
