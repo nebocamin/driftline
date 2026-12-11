@@ -465,12 +465,40 @@ def _dispatch_message(message_id, body, sender_name, destination_hash, identity,
                 status="delivered" if sent.state == LXMF.LXMessage.DELIVERED else "sent",
             )
         )
-        message.register_failed_callback(lambda _message: _emit("status", id=message_id, status="failed"))
+        message.register_failed_callback(lambda failed: _on_send_failed(failed, message_id))
         router.handle_outbound(message)
         _emit("status", id=message_id, status="sent")
     except Exception as exc:
         _emit("error", message=str(exc))
         _emit("status", id=message_id, status="failed")
+
+
+def _on_send_failed(message, message_id):
+    with _lock:
+        router = _router
+        node = _propagation_node
+    # Like NomadNet's try_propagation_on_fail: when direct delivery fails, for
+    # example because the recipient is offline but its path is still known,
+    # hand the message to the propagation node so it can be fetched later.
+    if (
+        router is not None
+        and node
+        and router.get_outbound_propagation_node() is not None
+        and message.state == LXMF.LXMessage.FAILED
+        and message.desired_method == LXMF.LXMessage.DIRECT
+        and not getattr(message, "stamp_generation_failed", False)
+    ):
+        try:
+            message.delivery_attempts = 0
+            if hasattr(message, "next_delivery_attempt"):
+                del message.next_delivery_attempt
+            message.packed = None
+            message.desired_method = LXMF.LXMessage.PROPAGATED
+            router.handle_outbound(message)
+            return
+        except Exception as exc:
+            _emit("error", message=str(exc))
+    _emit("status", id=message_id, status="failed")
 
 
 def _send_async(message_id, body, address_hex, sender_name):
